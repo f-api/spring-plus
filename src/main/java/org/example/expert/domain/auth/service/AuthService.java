@@ -33,6 +33,7 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(signupRequest.getPassword());
 
+        // 사용자 생성 시 nickname 을 함께 저장
         UserRole userRole = UserRole.of(signupRequest.getUserRole());
 
         User newUser = new User(
@@ -43,7 +44,13 @@ public class AuthService {
         );
         User savedUser = userRepository.save(newUser);
 
-        String bearerToken = jwtUtil.createToken(savedUser.getId(), savedUser.getEmail(), savedUser.getNickname(), userRole);
+        // 발급 토큰에도 nickname 포함
+        String bearerToken = jwtUtil.createToken(
+                savedUser.getId(),
+                savedUser.getEmail(),
+                savedUser.getNickname(),
+                userRole
+        );
 
         return new SignupResponse(bearerToken);
     }
@@ -57,7 +64,13 @@ public class AuthService {
             throw new AuthException("잘못된 비밀번호입니다.");
         }
 
-        String bearerToken = jwtUtil.createToken(user.getId(), user.getEmail(), user.getNickname(), user.getUserRole());
+        // 로그인 시에도 nickname 이 포함된 토큰 발급
+        String bearerToken = jwtUtil.createToken(
+                user.getId(),
+                user.getEmail(),
+                user.getNickname(),
+                user.getUserRole()
+        );
 
         return new SigninResponse(bearerToken);
     }

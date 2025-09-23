@@ -36,12 +36,15 @@ public class AuthUserArgumentResolver implements HandlerMethodArgumentResolver {
     ) {
         HttpServletRequest request = (HttpServletRequest) webRequest.getNativeRequest();
 
-        // JwtFilter 에서 set 한 userId, email, userRole 값을 가져옴
+        // JwtFilter 에서 set 한 userId, email, nickname, userRole 값을 가져옴
+        // 요청 단위로 저장된 인증 컨텍스트에서 꺼내와 컨트롤러 파라미터에 주입
         Long userId = (Long) request.getAttribute("userId");
         String email = (String) request.getAttribute("email");
         String nickname = (String) request.getAttribute("nickname");
         UserRole userRole = UserRole.of((String) request.getAttribute("userRole"));
 
+        // 컨트롤러에서 바로 사용 가능한 인증 사용자 DTO 생성
+        // nickname 을 포함해 뷰/로깅 등에서 별도 조회 없이 활용 가능
         return new AuthUser(userId, email, nickname, userRole);
     }
 }

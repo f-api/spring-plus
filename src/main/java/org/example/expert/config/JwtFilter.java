@@ -20,6 +20,7 @@ public class JwtFilter implements Filter {
 
     private final JwtUtil jwtUtil;
 
+    // 토큰 파싱/검증 로직 등
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
         Filter.super.init(filterConfig);
@@ -32,6 +33,7 @@ public class JwtFilter implements Filter {
 
         String url = httpRequest.getRequestURI();
 
+        // 토큰 추출 및 claims 파싱
         if (url.startsWith("/auth")) {
             chain.doFilter(request, response);
             return;
@@ -57,11 +59,17 @@ public class JwtFilter implements Filter {
 
             UserRole userRole = UserRole.valueOf(claims.get("userRole", String.class));
 
+            // 컨트롤러 단에서 사용할 인증 속성들을 request attribute 로 저장
             httpRequest.setAttribute("userId", Long.parseLong(claims.getSubject()));
             httpRequest.setAttribute("email", claims.get("email"));
+
+            // nickname 도 토큰 클레임에서 함께 꺼내 보관
+            // -> 이후 ArgumentResolver 가 AuthUser 를 만들 때 사용
             httpRequest.setAttribute("nickname", claims.get("nickname"));
             httpRequest.setAttribute("userRole", claims.get("userRole"));
 
+            // 권한 라우팅
+            // 예: /admin 보호 등
             if (url.startsWith("/admin")) {
                 // 관리자 권한이 없는 경우 403을 반환합니다.
                 if (!UserRole.ADMIN.equals(userRole)) {
