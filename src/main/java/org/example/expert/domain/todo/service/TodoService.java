@@ -66,6 +66,7 @@ public class TodoService {
         ));
     }
 
+    // TODO JPQL로 작성된 findByIdWithUser 를 QueryDSL로 변경합니다.
     @Transactional(readOnly = true)
     public TodoResponse getTodo(long todoId) {
         Todo todo = todoRepository.findByIdWithUser(todoId)
